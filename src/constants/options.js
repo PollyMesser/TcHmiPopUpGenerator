@@ -18,6 +18,7 @@ const FUNCTION_TYPES = {
   registered:  { label: "Registrierte Funktion", icon: Braces, hint: "registerFunctionEx, aufrufbar per CallFunction – per Symbol (ADS)" },
   event:       { label: "Event-JavaScript",       icon: Zap,    hint: "Reiner JS-Block direkt im Control-Event – per Symbol (ADS)" },
   usercontrol: { label: "UserControl-JS",         icon: Box,    hint: "An ein UserControl gebunden – per Attribut (getX/setX)" },
+  control:     { label: "AC_Controls-Control",    icon: Box,    hint: "Registrierte Funktion fn(host), aufgerufen vom Framework-Control (z. B. AC_PidValve) – per Attribut (getX/setX am Host), nur Popup" },
 };
 const RENDER_MODES = {
   popup: { label: "Popup (Overlay)", hint: "Verschiebbares Overlay-Fenster mit Kopfzeile" },
@@ -31,14 +32,16 @@ const MODE_MATRIX = {
   embed:       { fn: "registered",  render: "embed" },
   embedEvent:  { fn: "event",       render: "embed" },
   embedUc:     { fn: "usercontrol", render: "embed" },
+  accControl:  { fn: "control",     render: "popup" },
 };
 const functionTypeOf = (mode) => (MODE_MATRIX[mode] || MODE_MATRIX.registered).fn;
 const renderOf = (mode) => (MODE_MATRIX[mode] || MODE_MATRIX.registered).render;
-const modeOf = (fn, render) => (render === "embed"
+const modeOf = (fn, render) => (fn === "control" ? "accControl" : render === "embed"
   ? (fn === "event" ? "embedEvent" : fn === "usercontrol" ? "embedUc" : "embed")
   : (fn === "event" ? "event" : fn === "usercontrol" ? "usercontrol" : "registered"));
 // UC-Datenzugriff (getX/setX + Polling) gilt für UC-Popup UND UC-Embed.
-const isUC = (mode) => mode === "usercontrol" || mode === "embedUc";
+// AC_Controls-Control (accControl) nutzt denselben Datenzugriff; der Host kommt als Parameter vom Control.
+const isUC = (mode) => mode === "usercontrol" || mode === "embedUc" || mode === "accControl";
 const isEmbed = (mode) => renderOf(mode) === "embed";
 
 const BLOCK_META = {

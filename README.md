@@ -32,6 +32,7 @@ Im Tab **Allgemein** wählst du zwei Achsen getrennt: die **Funktionsart** (best
 | **Registrierte Funktion** | Klassischer Weg über `registerFunctionEx`, aufrufbar per `CallFunction`. | `TcHmi.Symbol` (ADS-Pfad) |
 | **Event-JavaScript** | Reiner Funktionsrumpf ohne Registrierung, direkt als JavaScript-Action in ein Control-Event. Vermeidet den `par1`-Bug der Call-Function-Route. | `TcHmi.Symbol` (ADS-Pfad) |
 | **UserControl-JS** | An ein UserControl gebunden; der Host wird über die ID der auslösenden Trigger-Fläche ermittelt (**Auslöser-Suffix**, z. B. `.btn_valve-h`). Werte über `getX()`/`setX()`-Attribute des Hosts, mit 1-Sekunden-Polling statt `watch`. | UC-Attribut/Parameter (`getX`/`setX`) |
+| **AC_Controls-Control** | Popup für ein Framework-Control aus dem Paket AC_Controls (z. B. `AC_PidValve`). Registrierte Funktion `fn(host)`; das Control ruft sie beim Antippen auf (Eigenschaft `PopupFunction`) und übergibt ein Host-Objekt mit `getId()` und `getX()`/`setX()` je Signal. Nur Popup. | Host-Attribut (`getX`/`setX`, 1-Sekunden-Polling wie UserControl-JS) |
 
 ### Darstellung
 

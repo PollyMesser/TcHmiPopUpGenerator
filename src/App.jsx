@@ -406,6 +406,11 @@ export default function App() {
                 </div>
               </>
             )}
+            {mode === "accControl" && (
+              <div style={{ fontSize: 11, color: T.muted, marginTop: -4, marginBottom: 12, lineHeight: 1.5 }}>
+                Das Control ruft <code style={{ color: T.text }}>TcHmi.Functions.AC_HMI.{fnName || "AC_PopUp"}(host)</code> beim Antippen auf (Eigenschaft <code style={{ color: T.text }}>PopupFunction</code>). Bausteine lesen/schreiben per <code style={{ color: T.text }}>get…/set…</code> am Host, z. B. <code style={{ color: T.text }}>StatusOpen</code>, <code style={{ color: T.text }}>CmdOpen</code>; Titel z. B. aus Attribut <code style={{ color: T.text }}>Title</code>. Nur Popup.
+              </div>
+            )}
             {render === "embed" && functionType === "registered" && (
               <div style={{ fontSize: 11, color: T.muted, marginTop: -4, marginBottom: 12, lineHeight: 1.5 }}>
                 Aufruf an <code style={{ color: T.text }}>onAttached</code>: <code style={{ color: T.text }}>TcHmi.Functions.AC_HMI.{fnName || "AC_PopUp"}('MeinContainer')</code>, Abbau an <code style={{ color: T.text }}>onDetached</code>: <code style={{ color: T.text }}>…{fnName || "AC_PopUp"}Destroy('MeinContainer')</code>.
@@ -442,7 +447,7 @@ export default function App() {
               </div>
             ) : (
               <div style={{ display: "flex", gap: 10 }}>
-                <div style={{ flex: 2 }}><Field label={mode === "usercontrol" ? "TITEL-ATTRIBUT" : "TITEL-SYMBOL"}><TextInput value={titleField} onChange={(e) => setTitleField(e.target.value)} placeholder={mode === "usercontrol" ? "z.B. TagName" : "ADS.…::sTag"} /></Field></div>
+                <div style={{ flex: 2 }}><Field label={isUC(mode) ? "TITEL-ATTRIBUT" : "TITEL-SYMBOL"}><TextInput value={titleField} onChange={(e) => setTitleField(e.target.value)} placeholder={isUC(mode) ? "z.B. TagName" : "ADS.…::sTag"} /></Field></div>
                 <div style={{ flex: 2 }}><Field label="FALLBACK-TEXT"><TextInput value={titleFallback} onChange={(e) => setTitleFallback(e.target.value)} placeholder="P-XXX" /></Field></div>
                 <div style={{ width: 100 }}><Field label="BREITE (px)"><TextInput type="number" value={maxWidth} onChange={(e) => setMaxWidth(e.target.value)} /></Field></div>
               </div>

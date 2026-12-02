@@ -28,7 +28,7 @@ function generateCode(cfg) {
   const titleExpr = locExpr(cfg.titleLoc, cfg.title);
   const mw = Math.max(320, parseInt(cfg.maxWidth) || 400);
   const cols = Math.min(Math.max(parseInt(cfg.columns) || 1, 1), 3);
-  const titleStmt = buildTitleStmt(cfg.mode, cfg.titleSource, cfg.titleField, cfg.titleFallback, titleExpr, cfg.titleIcon, cfg.titleIconColor);
+  const titleStmt = buildTitleStmt(cfg.mode === "accControl" ? "usercontrol" : cfg.mode, cfg.titleSource, cfg.titleField, cfg.titleFallback, titleExpr, cfg.titleIcon, cfg.titleIconColor);
 
   if (cfg.mode === "embed") {
     const bodyContentEmbed = buildBody(cfg, cols, blockCodeSym);
@@ -185,6 +185,35 @@ ${REF}
 
 ${inner}
 })(typeof event !== 'undefined' ? event : (typeof window !== 'undefined' ? window.event : null));
+`;
+  }
+
+  // ── AC_Controls-Control: registrierte Funktion fn(host). Das Framework-Control (z. B. AC_PidValve) ──
+  // ruft sie beim Antippen auf und übergibt ein Host-Objekt mit getId() und getX()/setX() je Signal
+  // (gleiche Namen wie die Parameter der alten UserControls). Datenzugriff wie UserControl-JS (gv/sv + Polling).
+  if (cfg.mode === "accControl") {
+    const bodyContent = buildBody(cfg, cols, blockCodeUC);
+    return `// Auto-generiert vom AC_PopUp Generator – Popup für ein AC_Controls-Control (registrierte Funktion fn(host))
+${REF}
+
+/*
+ * Als JavaScript-Funktion im HMI-Projekt anlegen (z. B. Functions/${fn}.js, Typ Function, registriert).
+ * Aufruf durch das Control, z. B. AC_PidValve: Eigenschaft PopupFunction = ${fn}.
+ * host: getId(), getTagName(), getTitle(), getFunctionText() und getX()/setX() je Signal des Controls.
+ */
+(function (/** @type {globalThis.TcHmi} */ TcHmi) {
+    var Functions;
+    (function (/** @type {globalThis.TcHmi.Functions} */ Functions) {
+        var AC_HMI;
+        (function (AC_HMI) {
+            function ${fn}(host) {
+${innerUC(fn, titleStmt, mw, bodyContent)}
+            }
+            AC_HMI.${fn} = ${fn};
+        })(AC_HMI = Functions.AC_HMI || (Functions.AC_HMI = {}));
+    })(Functions = TcHmi.Functions || (TcHmi.Functions = {}));
+})(TcHmi);
+TcHmi.Functions.registerFunctionEx(${jsStr(fn)}, 'TcHmi.Functions.AC_HMI', TcHmi.Functions.AC_HMI.${fn});
 `;
   }
 
